@@ -1,0 +1,22 @@
+[
+  {
+    "title": "FastAPI Tutorial for Beginners",
+    "content": "FastAPI is a modern web framework for building APIs with Python. It is fast because it uses Starlette for the web parts and Pydantic for the data parts. Many developers like FastAPI because it has automatic API documentation and type checking. You can build your first API in less than ten lines of code. The framework also supports async request handlers, which makes it a good choice for services that call other APIs."
+  },
+  {
+    "title": "Why Python Is Popular for AI",
+    "content": "Python is the most popular language for machine learning and artificial intelligence. One reason is the rich ecosystem of libraries such as PyTorch, NumPy, and scikit-learn. Another reason is that Python code is easy to read, so teams can prototype ideas quickly. Many AI researchers publish their code in Python first. This means developers can reproduce research results without rewriting everything in another language."
+  },
+  {
+    "title": "Vector Databases Explained",
+    "content": "A vector database stores embeddings, which are lists of numbers that represent text, images, or audio. When you search a vector database, it finds the most similar vectors instead of matching exact keywords. This approach powers semantic search and retrieval augmented generation. Chroma, Qdrant, and Pinecone are popular vector databases. Developers use them to build question answering systems over private documents."
+  },
+  {
+    "title": "Async Programming with Python",
+    "content": "Async programming lets a Python program handle many network requests at the same time without creating a thread for each request. The asyncio module provides the event loop, and the await keyword pauses a function until a result is ready. Frameworks like FastAPI and httpx support async handlers natively. For web backends that call slow external APIs, async code can reduce total response time dramatically."
+  },
+  {
+    "title": "How Search APIs Work",
+    "content": "A search API lets your program ask the web a question and get structured results back. Services like Tavily and SerpAPI return titles, snippets, and URLs for a query. AI agents use search APIs to ground their answers in real sources. Most search APIs offer a free tier with limited monthly credits, which is enough for development and testing. Always cache search results to save quota and money."
+  }
+]
