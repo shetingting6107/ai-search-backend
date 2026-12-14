@@ -7,6 +7,8 @@
 注意：所有题目都不许用现成高级函数偷懒（每题单独说明），
 语法可以查，但思路先自己想 10 分钟。
 """
+import json
+
 
 # ---------------------------------------------------------------------------
 # 第 1 题：打印 1 到 100 里的所有偶数
@@ -16,6 +18,8 @@
 
 def print_evens():
     # TODO: 在这里写代码
+    for num in range(2, 101, 2):
+        print(num)
     pass
 
 
@@ -28,7 +32,7 @@ def print_evens():
 
 def reverse_string(s: str) -> str:
     # TODO
-    pass
+    return s[::-1]
 
 
 # ---------------------------------------------------------------------------
@@ -40,8 +44,10 @@ def reverse_string(s: str) -> str:
 
 def count_items(items: list) -> dict:
     # TODO
-    pass
-
+    count = {}
+    for item in items:
+        count[item] = count.get(item, 0) + 1
+    return count
 
 # ---------------------------------------------------------------------------
 # 第 4 题：判断回文（正着读和反着读一样）
@@ -52,7 +58,8 @@ def count_items(items: list) -> dict:
 
 def is_palindrome(s: str) -> bool:
     # TODO
-    pass
+    reverse = s[::-1]
+    return reverse == s
 
 
 # ---------------------------------------------------------------------------
@@ -64,8 +71,7 @@ def is_palindrome(s: str) -> bool:
 
 def dedup(items: list) -> list:
     # TODO
-    pass
-
+    return list(dict.fromkeys(items))
 
 # ---------------------------------------------------------------------------
 # 第 6 题：合并两个字典，遇到相同 key 后者覆盖前者
@@ -75,8 +81,14 @@ def dedup(items: list) -> list:
 
 def merge_dicts(d1: dict, d2: dict) -> dict:
     # TODO
-    pass
-
+    #res = d1.copy()
+    #for key in d2:
+     #   res[key] = d2[key]
+    #return res
+    #第二种解法
+    #return d1|d2
+    #第三种解法
+    return {**d1, **d2}
 
 # ---------------------------------------------------------------------------
 # 第 7 题：读文本文件，返回行数
@@ -87,7 +99,14 @@ def merge_dicts(d1: dict, d2: dict) -> dict:
 
 def count_lines(filepath: str) -> int:
     # TODO
-    pass
+    try:
+        with open(filepath) as f:
+            count = 0
+            for _ in f:
+                count += 1
+            return count
+    except FileNotFoundError:
+        return 0
 
 
 # ---------------------------------------------------------------------------
@@ -99,8 +118,16 @@ def count_lines(filepath: str) -> int:
 
 def min_max(nums: list):
     # TODO
-    pass
-
+    if not nums:
+        return 0, 0
+    min_val = nums[0]
+    max_val = nums[0]
+    for num in nums:
+        if num < min_val:
+            min_val = num
+        elif num > max_val:
+            max_val = num
+    return min_val, max_val
 
 # ---------------------------------------------------------------------------
 # 第 9 题：把嵌套列表拍平
@@ -111,8 +138,11 @@ def min_max(nums: list):
 
 def flatten(nested: list) -> list:
     # TODO
-    pass
-
+    res = []
+    for sub in nested:
+        for item in sub:
+            res.append(item)
+    return res
 
 # ---------------------------------------------------------------------------
 # 第 10 题：解析 JSON 字符串，取出指定字段
@@ -123,8 +153,8 @@ def flatten(nested: list) -> list:
 
 def extract_name(json_str: str) -> str:
     # TODO
-    pass
-
+    dic = json.loads(json_str)
+    return dic["user"]["name"]
 
 # ===========================================================================
 # 验收程序：读 articles.json，统计所有 content 里词频最高的前 10 个词
@@ -144,7 +174,20 @@ def extract_name(json_str: str) -> str:
 def top_10_words() -> list:
     """返回 [(词, 次数), ...] 按次数降序的前 10 个。"""
     # TODO: 这是今天最重要的任务，独立完成
-    pass
+    try:
+        with open("articles.json") as f:
+            text = ""
+            r = json.load(f)
+            count = {}
+            for item in r:
+                text += item["content"].lower().rstrip() + " "
+            words = text.split()
+            for w in words:
+                count[w] = count.get(w, 0) + 1
+            result = sorted(count.items(), key=lambda x: x[1], reverse=True)
+            return result[:10]
+    except FileNotFoundError:
+        return []
 
 
 if __name__ == "__main__":
