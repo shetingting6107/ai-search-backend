@@ -5,7 +5,7 @@ Flutter 双端 App + Python FastAPI 后端。
 
 ## 当前进度
 
-- [ ] Day 1：Python 环境 + 语法基础 + 10 道练习 + 「读 JSON 统计词频」
+- [x] Day 1：Python 环境 + 语法基础 + 10 道练习 + 「读 JSON 统计词频」
 
 ## 本周进展（每周日更新）
 
