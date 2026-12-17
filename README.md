@@ -6,6 +6,8 @@ Flutter 双端 App + Python FastAPI 后端。
 ## 当前进度
 
 - [x] Day 1：Python 环境 + 语法基础 + 10 道练习 + 「读 JSON 统计词频」
+- [x] Day 2：推导式/切片/异常/class/装饰器概念
+- [ ] Day 3：async/await + httpx 并发请求
 
 ## 本周进展（每周日更新）
 
