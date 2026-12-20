@@ -1,0 +1,5 @@
+# 依赖清单：装依赖用 pip install -r requirements.txt
+fastapi
+uvicorn
+httpx
+python-dotenv
