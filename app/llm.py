@@ -3,7 +3,8 @@
 D2 你写过的 SearchResult 是第一个 class，这是第二个，也是项目里最重要的 class 之一。
 D8 封装搜索客户端、D9 的 agent 循环，都会反复调用这里的 ask()。
 """
-from email import header
+
+import json
 
 import httpx
 
@@ -44,3 +45,56 @@ class LLMClient:
                 raise RuntimeError(reap.text)
             data = reap.json()
             return data["choices"][0]["message"]["content"]
+
+    async def stream_ask(self, question: str, stats: dict):
+        """流式版 ask：让答案逐字往外蹦（D5 核心）。
+
+        用法（异步生成器）：
+            async for text in client.stream_ask(question, stats):
+                ...把 text 发给前端...
+
+        stream=True 时 DeepSeek 不再返回一个大 JSON，而是持续推送
+        一行行的 SSE 数据，每行长这样：
+            data: {"choices": [{"delta": {"content": "Python"}}], ...}
+        结尾有一行：
+            data: [DONE]
+        传了 stream_options.include_usage=True 时，最后一个数据块还带 usage。
+          1. body 在 ask() 的基础上加两个键：
+               "stream": True
+               "stream_options": {"include_usage": True}
+          2. 用 httpx 的流式模式发 POST（和 ask 的关键区别）：
+               async with httpx.AsyncClient(timeout=60) as client:
+                   async with client.stream("POST", BASE_URL, headers=headers, json=body) as resp:
+                       async for line in resp.aiter_lines():
+          3. 对每一行 line：
+               - 不以 "data:" 开头的行跳过
+               - 去掉 "data:" 前缀后 strip()，如果是 "[DONE]" 就 break
+               - json.loads() 解析（所以文件顶部加了 import json）
+               - 如果这行有 chunk["usage"]：把 token 数字存进 stats（字典，
+                 stats["prompt_tokens"] = ...），continue
+               - 取出 chunk["choices"][0]["delta"] 里的 "content"
+                 （注意可能为 None，用 (delta.get("content") or "") 兜底）
+               - 有内容就 yield 它
+        """
+        headers = {"Authorization": "Bearer " + self.api_key,
+                   "Content-Type": "application/json"}
+        body = {"model": MODEL, "messages": [{"role": "user", "content": question}],
+                "stream": True, "stream_options": {"include_usage": True}}
+        async with httpx.AsyncClient(timeout=60) as client:
+            async with client.stream("POST", BASE_URL, headers=headers, json=body) as resp:
+                async for line in resp.aiter_lines():
+                    if line is None or not line.startswith("data:"):
+                        continue
+                    payload = line[5:].strip()
+                    if payload == '[DONE]':
+                        break
+                    chunk = json.loads(payload)
+                    if chunk["usage"] is not None:
+                        stats["prompt_tokens"] = chunk["usage"]["prompt_tokens"]
+                        stats["completion_tokens"] = chunk["usage"]["completion_tokens"]
+                        continue
+                    content = chunk["choices"][0]["delta"]["content"] or ""
+                    if content :
+                        yield content
+
+        pass

@@ -17,16 +17,21 @@ D4 目标：/chat 接口打通完整链路（收问题 → 调 LLM → 返回答
 """
 
 import os
+import time
 
 from dotenv import load_dotenv
 from fastapi import FastAPI
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
+from database import init_db, log_call
 from llm import LLMClient
 
 load_dotenv()  # 把项目根目录 .env 里的变量加载进 os.environ
 
 app = FastAPI(title="AI 搜索助手")
+
+init_db()  # 启动时建表（D5 新增）
 
 # 从环境变量读 key（标准库 os 模块，os.environ["DEEPSEEK_API_KEY"]），
 # 然后创建客户端：client = LLMClient(api_key=...)
@@ -47,4 +52,25 @@ async def chat(req: ChatRequest):
     """
     answer = await client.ask(req.question)
     return {"answer": answer}
-    pass
+
+
+@app.post("/chat/stream")
+async def chat_stream(req: ChatRequest):
+    """流式对话接口（D5 验收）：答案逐字返回，调用完自动落库。
+
+    验收方式（注意 -N 参数：禁止 curl 缓冲，否则看不到逐字效果）：
+        curl -N -X POST http://localhost:8000/chat/stream \
+             -H "Content-Type: application/json" \
+             -d '{"question": "用三句话介绍 FastAPI"}'
+
+    SSE 数据格式：每一段前面加 "data: "，段与段之间空一行（\\n\\n）。
+    """
+    start = time.time()
+    stats = {}   # stream_ask 会把 token 用量填进这里
+
+    async def gen():
+        async for text in client.stream_ask(req.question, stats):
+            yield f"data: {text}\n\n"
+        duration_ms = int((time.time() - start) * 1000)
+        log_call(req.question, duration_ms, stats.get("prompt_tokens", 0), stats.get("completion_tokens", 0))
+    return StreamingResponse(gen(), media_type="text/event-stream")
