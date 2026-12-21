@@ -11,6 +11,7 @@ Flutter 双端 App + Python FastAPI 后端。
 - [x] Day 4：FastAPI `/chat` 接口 + DeepSeek API 打通链路（curl 全链路通，延迟 2-3s）
 - [x] Day 5：SSE 流式输出 + SQLite 调用日志
 - [x] Day 6：Pydantic 结构化输出 + 解析失败重试与降级
+- [x] Day 7：代码分层整理（router / service / client）
 
 ## 本周进展（每周日更新）
 
@@ -26,6 +27,20 @@ Flutter 双端 App + Python FastAPI 后端。
 
 ## 目录结构
 
-- `app/` —— FastAPI 后端（D4 起）：`main.py` 接口入口，`llm.py` LLM 客户端，`database.py` SQLite 日志
-- `exercises/` —— 第 1 周 Python 练习
-- `requirements.txt` —— 依赖清单
+```
+app/                  FastAPI 后端（D4 起）
+├── main.py           入口：组装 app、挂路由
+├── api/chat.py       路由层：HTTP 接口定义
+├── services/         业务层
+│   ├── chat_service.py   对话业务（LLM 调用、流式、落库）
+│   └── planner.py        搜索规划（结构化输出 + 重试降级，D6）
+├── clients/          客户端层：与外部 API 通信
+│   ├── llm.py            DeepSeek 客户端
+│   └── search.py         搜索客户端（D8 实现）
+├── schemas.py        数据契约：Pydantic 请求/响应模型
+└── database.py       数据层：SQLite 调用日志
+exercises/            第 1 周 Python 练习
+requirements.txt      依赖清单
+```
+
+启动：`uvicorn app.main:app --reload`（项目根目录）

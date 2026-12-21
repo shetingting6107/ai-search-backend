@@ -12,8 +12,8 @@ import os
 
 from dotenv import load_dotenv
 
-from llm import LLMClient
-from structured import make_fallback, plan_question
+from app.clients.llm import LLMClient
+from app.services.planner import make_fallback, plan_question
 
 load_dotenv()
 
