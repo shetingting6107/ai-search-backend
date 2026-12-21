@@ -46,6 +46,25 @@ class LLMClient:
             data = reap.json()
             return data["choices"][0]["message"]["content"]
 
+    async def ask_json(self, question: str, system: str) -> str:
+        """结构化版 ask：强迫模型只输出 JSON（D6）。
+        和 ask() 几乎一样，只有两处差别：
+          1. body 里多一个键 "response_format": {"type": "json_object"}
+             （DeepSeek 文档里有这个参数，保证输出是合法 JSON）
+          2. messages 里加一条 system 消息，告诉模型该输出什么格式
+        返回的是 JSON 字符串（还没解析），解析交给 structured.py。
+        """
+        headers = {"Authorization": "Bearer " + self.api_key,
+                   "Content-Type": "application/json"}
+        body = {"model": MODEL, "messages": [{"role": "system", "content": system},{"role": "user", "content": question}],
+                "response_format": {"type": "json_object"}}
+        async with httpx.AsyncClient(timeout=60) as client:
+            reap = await client.post(BASE_URL, headers=headers, json=body)
+            if reap.status_code != 200:
+                raise RuntimeError(reap.text)
+            data = reap.json()
+            return data["choices"][0]["message"]["content"]
+
     async def stream_ask(self, question: str, stats: dict):
         """流式版 ask：让答案逐字往外蹦（D5 核心）。
 

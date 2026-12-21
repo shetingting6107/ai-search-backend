@@ -9,9 +9,12 @@ Flutter 双端 App + Python FastAPI 后端。
 - [x] Day 2：推导式/切片/异常/class/装饰器概念
 - [x] Day 3：async/await + httpx 并发请求（并发 3.1s vs 串行 5.3s）
 - [x] Day 4：FastAPI `/chat` 接口 + DeepSeek API 打通链路（curl 全链路通，延迟 2-3s）
-- [ ] Day 5：SSE 流式输出 + SQLite 调用日志
+- [x] Day 5：SSE 流式输出 + SQLite 调用日志
+- [x] Day 6：Pydantic 结构化输出 + 解析失败重试与降级
 
 ## 本周进展（每周日更新）
+
+-Day 6（12-21）：结构化输出上线，100 次真实调用失败率 0%（标准 <5%）；system prompt + response_format 双保险有效。
 
 ### Week 1（进行中）
 
