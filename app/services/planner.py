@@ -13,6 +13,7 @@
 """
 
 import json
+from datetime import datetime
 
 from pydantic import BaseModel, ValidationError
 
@@ -20,7 +21,7 @@ from app.clients.llm import LLMClient
 
 # 给模型的"格式说明书"。注意：要求里写明"只输出 JSON，不要任何其他文字"——
 # 模型很听话，但说明书必须写清楚。
-SYSTEM_PROMPT = """你是一个搜索规划助手。分析用户的问题，决定是否需要联网搜索，并给出搜索词。
+SYSTEM_PROMPT = """你是一个搜索规划助手。今天是{today}，分析用户的问题，决定是否需要联网搜索，并给出搜索词。
 
 严格只输出 JSON（不要输出任何 JSON 以外的文字、不要 markdown 代码块），格式：
 {"need_search": true或false, "search_query": "搜索词", "reason": "一句话理由"}
@@ -57,7 +58,8 @@ async def plan_question(client: LLMClient, question: str, max_retries: int = 2) 
     """
     for _ in range(max_retries + 1):
         try:
-            text = await client.ask_json(question, SYSTEM_PROMPT)
+            prompt = (SYSTEM_PROMPT.replace( "{today}", datetime.now().strftime("%Y年%m月%d日")))
+            text = await client.ask_json(question, prompt)
             return parse_plan(text)
         except (json.JSONDecodeError, ValidationError):
             continue

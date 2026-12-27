@@ -12,6 +12,7 @@ Flutter 双端 App + Python FastAPI 后端。
 - [x] Day 5：SSE 流式输出 + SQLite 调用日志
 - [x] Day 6：Pydantic 结构化输出 + 解析失败重试与降级
 - [x] Day 7：代码分层整理（router / service / client）
+- [x] Day 9：手写 agent 循环（规划 → 搜索 → 反思，限 3 轮）
 
 ## 本周进展（每周日更新）
 

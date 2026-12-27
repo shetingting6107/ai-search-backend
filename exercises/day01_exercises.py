@@ -17,7 +17,6 @@ import json
 
 
 def print_evens():
-    # TODO: 在这里写代码
     for num in range(2, 101, 2):
         print(num)
     pass
@@ -31,7 +30,6 @@ def print_evens():
 
 
 def reverse_string(s: str) -> str:
-    # TODO
     return s[::-1]
 
 
@@ -43,7 +41,6 @@ def reverse_string(s: str) -> str:
 
 
 def count_items(items: list) -> dict:
-    # TODO
     count = {}
     for item in items:
         count[item] = count.get(item, 0) + 1
@@ -57,7 +54,6 @@ def count_items(items: list) -> dict:
 
 
 def is_palindrome(s: str) -> bool:
-    # TODO
     reverse = s[::-1]
     return reverse == s
 
@@ -70,7 +66,6 @@ def is_palindrome(s: str) -> bool:
 
 
 def dedup(items: list) -> list:
-    # TODO
     return list(dict.fromkeys(items))
 
 # ---------------------------------------------------------------------------
@@ -80,7 +75,6 @@ def dedup(items: list) -> list:
 
 
 def merge_dicts(d1: dict, d2: dict) -> dict:
-    # TODO
     #res = d1.copy()
     #for key in d2:
      #   res[key] = d2[key]
@@ -98,7 +92,6 @@ def merge_dicts(d1: dict, d2: dict) -> dict:
 
 
 def count_lines(filepath: str) -> int:
-    # TODO
     try:
         with open(filepath) as f:
             count = 0
@@ -117,7 +110,6 @@ def count_lines(filepath: str) -> int:
 
 
 def min_max(nums: list):
-    # TODO
     if not nums:
         return 0, 0
     min_val = nums[0]
@@ -137,7 +129,6 @@ def min_max(nums: list):
 
 
 def flatten(nested: list) -> list:
-    # TODO
     res = []
     for sub in nested:
         for item in sub:
@@ -152,7 +143,6 @@ def flatten(nested: list) -> list:
 
 
 def extract_name(json_str: str) -> str:
-    # TODO
     dic = json.loads(json_str)
     return dic["user"]["name"]
 
@@ -173,7 +163,6 @@ def extract_name(json_str: str) -> str:
 
 def top_10_words() -> list:
     """返回 [(词, 次数), ...] 按次数降序的前 10 个。"""
-    # TODO: 这是今天最重要的任务，独立完成
     try:
         with open("articles.json") as f:
             text = ""
