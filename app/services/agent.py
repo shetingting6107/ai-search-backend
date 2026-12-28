@@ -124,8 +124,7 @@ async def finalize_answer(answer: str, sources: list[SearchResult]) -> str:
     report = validate_citations(answer, sources)
     if report.invalid:
         #说明存在非法数据，要打印出来
-        for invalid in report.invalid:
-            print(f"[引用校验] 非法引用 {report.invalid}，来源共 {len(sources)} 条，已移除")
+        print(f"[引用校验] 非法引用 {report.invalid}，来源共 {len(sources)} 条，已移除")
     return clean_answer(answer, report)
 
 
