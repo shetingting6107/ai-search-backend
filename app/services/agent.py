@@ -23,6 +23,7 @@ from pydantic import BaseModel, ValidationError
 from app.clients.llm import LLMClient
 from app.clients.search import SearchClient
 from app.schemas import SearchResult
+from app.services.citations import clean_answer, validate_citations
 from app.services.planner import plan_question
 from datetime import datetime
 
@@ -113,6 +114,23 @@ async def check_sufficiency(llm: LLMClient, question: str,
         return SufficiencyCheck(sufficient=True, reason="解析失败，默认资料足够")
 
 
+async def finalize_answer(answer: str, sources: list[SearchResult]) -> str:
+    """D10：答案出厂前的引用校验与清洗。
+      1. report = validate_citations(answer, sources)
+      2. 如果 report.invalid 非空：打印警告（问题文本 + 非法编号），
+         D20 会统计这个指标
+      3. return clean_answer(answer, report)
+    """
+    report = validate_citations(answer, sources)
+    if report.invalid:
+        #说明存在非法数据，要打印出来
+        for invalid in report.invalid:
+            print(f"[引用校验] 非法引用 {report.invalid}，来源共 {len(sources)} 条，已移除")
+    return clean_answer(answer, report)
+
+
+
+
 async def run_agent(llm: LLMClient, search: SearchClient,
                     question: str) -> AgentAnswer:
     """agent 主循环。
@@ -156,7 +174,8 @@ async def run_agent(llm: LLMClient, search: SearchClient,
         if check.sufficient:
             prompt = ANSWER_PROMPT.format(sources=format_sources(sources), question=question, today=today)
             answer = await llm.ask(prompt)
-            return AgentAnswer(answer=answer, sources=sources)
+            # D10：出厂前校验并清洗引用
+            return AgentAnswer(answer=await finalize_answer(answer, sources), sources=sources)
         try:
             text = await llm.ask_json(NEW_QUERY_PROMPT.format(sources=format_sources(sources), question=question, today=today), system="")
             plan.search_query = json.loads(text)["new_query"]
@@ -164,4 +183,5 @@ async def run_agent(llm: LLMClient, search: SearchClient,
             break
     #在处理过程中break或循环次数用尽也没有找到：降级
     answer = await llm.ask(ANSWER_PROMPT.format(sources=format_sources(sources), question=question, today=today))
-    return AgentAnswer(answer=answer, sources=sources)
+    # D10：降级答案同样要过引用校验
+    return AgentAnswer(answer=await finalize_answer(answer, sources), sources=sources)
