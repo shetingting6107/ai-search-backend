@@ -23,6 +23,7 @@ from pydantic import BaseModel, ValidationError
 from app.clients.llm import LLMClient
 from app.clients.search import SearchClient
 from app.schemas import SearchResult
+from app.services import memory
 from app.services.citations import clean_answer, validate_citations
 from app.services.planner import plan_question
 from datetime import datetime
@@ -131,8 +132,14 @@ async def finalize_answer(answer: str, sources: list[SearchResult]) -> str:
 
 
 async def run_agent(llm: LLMClient, search: SearchClient,
-                    question: str) -> AgentAnswer:
+                    question: str,
+                    history: list | None = None) -> AgentAnswer:
     """agent 主循环。
+      0. D11 新增：如果带历史（多轮追问），先用 memory.build_user_prompt
+         把"摘要 + 最近轮次 + 当前问题"拼成一个完整用户消息，
+         之后本函数里所有原本用 question 的地方
+         （planner / check_sufficiency / ANSWER_PROMPT）
+         都改用拼好的这个消息；日志里仍打印原始 question
       1. plan = await plan_question(llm, question)
       2. sources = [] 收集所有轮次的搜索结果
       3. for round_no in range(1, MAX_ROUNDS + 1):
@@ -153,6 +160,10 @@ async def run_agent(llm: LLMClient, search: SearchClient,
          D20 会把日志规范进数据库）
     """
     today = datetime.now().strftime("%Y年%m月%d日")
+    # (D11)：history 非空时，用 memory.build_user_prompt 拼出
+    # 带上下文的完整问题；为空时 zero 开销，直接用原始 question。
+    if history:
+        question = await memory.build_user_prompt(llm, question, history)
     plan = await plan_question(llm, question)
     sources = []
     # 经判断，不需要搜索资料，直接输出结果

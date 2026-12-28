@@ -16,7 +16,8 @@ router = APIRouter()
 
 @router.post("/chat")
 async def chat(req: ChatRequest):
-    answer = await chat_service.answer_question(req.question)
+    #(D11)：把 req.history 一并传给 service（首轮为空列表，向后兼容）
+    answer = await chat_service.answer_question(req.question, req.history)
     return {"answer": answer}
 
 

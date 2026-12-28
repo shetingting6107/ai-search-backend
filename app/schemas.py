@@ -7,8 +7,20 @@
 from pydantic import BaseModel
 
 
+class ChatTurn(BaseModel):
+    """一轮对话（D11 多轮追问的历史单元）。
+
+    role 只取 "user" / "assistant"；客户端按对话顺序原样上传，
+    压缩成"摘要 + 最近 5 轮"是服务端的事（app/services/memory.py）。
+    """
+
+    role: str
+    content: str
+
+
 class ChatRequest(BaseModel):
     question: str
+    history: list[ChatTurn] = []  # D11：历史对话，首轮提问为空列表
 
 
 class SearchResult(BaseModel):

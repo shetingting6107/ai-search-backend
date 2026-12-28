@@ -13,7 +13,8 @@ Flutter 双端 App + Python FastAPI 后端。
 - [x] Day 6：Pydantic 结构化输出 + 解析失败重试与降级
 - [x] Day 7：代码分层整理（router / service / client）
 - [x] Day 9：手写 agent 循环（规划 → 搜索 → 反思，限 3 轮）
-- [ ] Day 10：引用编号合法性校验（防幻觉引用）
+- [x] Day 10：引用编号合法性校验（防幻觉引用）
+- [x] Day 11：多轮追问（记忆 = 历史摘要 + 最近 5 轮原文 + token 截断）
 
 ## 本周进展（每周日更新）
 
