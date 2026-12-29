@@ -17,24 +17,35 @@ from app.clients.llm import LLMClient
 from app.clients.search import SearchClient
 from app.database import log_call
 from app.schemas import ChatTurn
+from app.services import cache
 from app.services.agent import run_agent
 
 load_dotenv()  # 本模块自己加载 .env，不依赖调用方先加载
 
 client = LLMClient(api_key=os.environ["DEEPSEEK_API_KEY"])
-search_client = SearchClient(api_key=os.environ["TAVILY_API_KEY"])
+# D12：搜索客户端套一层缓存（鸭子类型，agent 无感）
+search_client = cache.CachedSearchClient(SearchClient(api_key=os.environ["TAVILY_API_KEY"]))
 
 
 async def answer_question(question: str,
                           history: list[ChatTurn] | None = None) -> str:
-    """D11：正式接入 agent 循环 + 多轮记忆。
-    此前这里只是 client.ask(question)（纯 LLM，不搜索）——
-    从 D11 起 /chat 走完整 agent 链路，支持追问。
-      1. result = await run_agent(client, search_client, question, history or [])
-      2. return result.answer
-    （sources 先不返回，D13 测试集之后再决定怎么给前端）
+    """D11 接入 agent 循环 + 多轮记忆；D12 加答案缓存。
+    (D12)：
+      1. 带 history 的追问 → 跳过答案缓存直接走 agent
+         （同一问题文本、不同上下文，答案就该不同，缓存键区分不了）
+      2. 无 history：cache.get_answer(question) 非 None
+         → print 缓存命中并直接返回（这就是"重复问题零 LLM 调用"）
+      3. 未命中 → run_agent 生成答案，cache.set_answer 存一份再返回
+         （只在成功生成后才存；失败的请求不值得缓存）
     """
+    if not history:
+        cache_result = cache.get_answer(question)
+        if cache_result is not None:
+            print("缓存命中,重复问题零 LLM 调用")
+            return cache_result
     result = await run_agent(client, search_client, question, history)
+    if not history:
+        cache.set_answer(question, result.answer)
     return result.answer
 
 
