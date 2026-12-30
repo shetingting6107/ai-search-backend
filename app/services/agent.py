@@ -173,7 +173,11 @@ async def run_agent(llm: LLMClient, search: SearchClient,
         if metrics is not None:
             metrics["searched"] = False
         answer = await llm.ask(question)
-        return AgentAnswer(answer=answer, sources=[])
+        # (D14)：eval 发现直答分支没走 finalize_answer，
+        # 答案里的 nums[1] 这类代码下标被引用正则误捕（Q4 citation_count=1）。
+        # 直答分支的 sources 是空列表——finalize_answer 会把所有 [n] 判为越界清掉，
+        # 正好符合"没搜索的答案不该有引用"的语义，一行改动。
+        return AgentAnswer(answer=await finalize_answer(answer, []), sources=[])
     for round_no in range(1, MAX_ROUNDS + 1):
         print(f"当前是第{round_no}轮搜索")
         if plan.need_search and plan.search_query:

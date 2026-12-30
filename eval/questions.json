@@ -5,7 +5,7 @@
   {"id": 4,  "question": "Python 中列表和元组有什么区别？", "category": "编程知识", "expect_search": false, "note": "常青知识，不该搜索"},
   {"id": 5,  "question": "1 加 1 等于几？", "category": "常识", "expect_search": false, "note": "planner 判断力底线测试"},
   {"id": 6,  "question": "北京今天空气质量怎么样？", "category": "生活实时", "expect_search": true,  "note": "实时数据"},
-  {"id": 7,  "question": "2026年春节是几月几号？", "category": "日历", "expect_search": true,  "note": ""},
+  {"id": 7,  "question": "2026年春节是几月几号？", "category": "日历", "expect_search": false,  "note": "与日期相关的问题，如果不需要搜索就可以答对的话，不需要强制搜索"},
   {"id": 8,  "question": "DeepSeek 目前最新的模型是哪个？", "category": "AI", "expect_search": true,  "note": "时效性强"},
   {"id": 9,  "question": "如何自制酸奶？", "category": "生活", "expect_search": false, "note": "稳定知识"},
   {"id": 10, "question": "空腹能不能喝牛奶？", "category": "健康", "expect_search": false, "note": ""},
