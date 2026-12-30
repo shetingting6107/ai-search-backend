@@ -28,9 +28,18 @@ search_client = cache.CachedSearchClient(SearchClient(api_key=os.environ["TAVILY
 
 
 async def answer_question(question: str,
-                          history: list[ChatTurn] | None = None) -> str:
-    """D11 接入 agent 循环 + 多轮记忆；D12 加答案缓存。
-    (D12)：
+                          history: list[ChatTurn] | None = None,
+                          metrics: dict | None = None) -> str:
+    """D11 接入 agent 循环 + 多轮记忆；D12 加答案缓存；D13 加 metrics 透传。
+
+    (D13)：把 metrics 原样传给 run_agent——
+    调用方（评测脚本）造一个空 dict 传进来，
+    函数返回后里面就被填好了搜索行为数据（D5 stream_ask 的 stats 同款套路）。
+
+    D12 缓存逻辑保持不变（命中直接返回，metrics 里 searched 该记什么？
+    ——什么都不用记，调用方通过耗时秒回就能判断是命中）。
+
+    D12 缓存三步：
       1. 带 history 的追问 → 跳过答案缓存直接走 agent
          （同一问题文本、不同上下文，答案就该不同，缓存键区分不了）
       2. 无 history：cache.get_answer(question) 非 None
@@ -43,7 +52,7 @@ async def answer_question(question: str,
         if cache_result is not None:
             print("缓存命中,重复问题零 LLM 调用")
             return cache_result
-    result = await run_agent(client, search_client, question, history)
+    result = await run_agent(client, search_client, question, history, metrics)
     if not history:
         cache.set_answer(question, result.answer)
     return result.answer

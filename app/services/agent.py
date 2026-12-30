@@ -133,7 +133,8 @@ async def finalize_answer(answer: str, sources: list[SearchResult]) -> str:
 
 async def run_agent(llm: LLMClient, search: SearchClient,
                     question: str,
-                    history: list | None = None) -> AgentAnswer:
+                    history: list | None = None,
+                    metrics: dict | None = None) -> AgentAnswer:
     """agent 主循环。
       0. D11 新增：如果带历史（多轮追问），先用 memory.build_user_prompt
          把"摘要 + 最近轮次 + 当前问题"拼成一个完整用户消息，
@@ -168,11 +169,19 @@ async def run_agent(llm: LLMClient, search: SearchClient,
     sources = []
     # 经判断，不需要搜索资料，直接输出结果
     if not plan.need_search:
+        #(D13)：metrics 非空时记录 {"searched": False}
+        if metrics is not None:
+            metrics["searched"] = False
         answer = await llm.ask(question)
         return AgentAnswer(answer=answer, sources=[])
     for round_no in range(1, MAX_ROUNDS + 1):
         print(f"当前是第{round_no}轮搜索")
         if plan.need_search and plan.search_query:
+            # (D13)：metrics 非空时记录 {"searched": True}，
+            # 并把本轮搜索词追加进 metrics["queries"] 列表
+            if metrics is not None:
+                metrics["searched"] = True
+                metrics.setdefault("queries",[]).append(plan.search_query)
             results = await search.search(plan.search_query)
             by_url = {s.url: s for s in sources + results}
             sources = list(by_url.values())

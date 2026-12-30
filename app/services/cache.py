@@ -136,3 +136,17 @@ class CachedSearchClient:
         return result
 
 
+
+
+def clear():
+    """清空两层缓存并重置计数（D13 评测用）。
+
+    为什么评测前要清：D12 的缓存会让重复问题零调用——
+    但评测的目的恰恰是"每次都真实调用、看真实表现"，
+    不清缓存，重跑过的题都测了个寂寞。
+    """
+    #清空 _answers、_search_results，重置 _hits/_misses
+    global _hits, _misses
+    _answers.clear()
+    _search_results.clear()
+    _hits, _misses = 0, 0

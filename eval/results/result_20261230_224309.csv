@@ -1,0 +1,2 @@
+﻿id,question,category,expect_search,actual_search,search_match,search_queries,duration_s,answer_chars,citation_count,useful,note
+1,2026年个人所得税专项附加扣除有哪些项目？,政策,True,True,True,2026年个人所得税专项附加扣除项目有哪些 标准,6.671377897262573,265,4,,政策类，可能有更新

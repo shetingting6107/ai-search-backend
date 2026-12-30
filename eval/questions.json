@@ -1,0 +1,22 @@
+[
+  {"id": 1,  "question": "2026年个人所得税专项附加扣除有哪些项目？", "category": "政策", "expect_search": true,  "note": "政策类，可能有更新"},
+  {"id": 2,  "question": "本周有哪些值得关注的科技新闻？", "category": "新闻", "expect_search": true,  "note": "相对时间词，考时间注入"},
+  {"id": 3,  "question": "iPhone 17 和 iPhone 16 有什么区别？", "category": "科技产品", "expect_search": true,  "note": ""},
+  {"id": 4,  "question": "Python 中列表和元组有什么区别？", "category": "编程知识", "expect_search": false, "note": "常青知识，不该搜索"},
+  {"id": 5,  "question": "1 加 1 等于几？", "category": "常识", "expect_search": false, "note": "planner 判断力底线测试"},
+  {"id": 6,  "question": "北京今天空气质量怎么样？", "category": "生活实时", "expect_search": true,  "note": "实时数据"},
+  {"id": 7,  "question": "2026年春节是几月几号？", "category": "日历", "expect_search": true,  "note": ""},
+  {"id": 8,  "question": "DeepSeek 目前最新的模型是哪个？", "category": "AI", "expect_search": true,  "note": "时效性强"},
+  {"id": 9,  "question": "如何自制酸奶？", "category": "生活", "expect_search": false, "note": "稳定知识"},
+  {"id": 10, "question": "空腹能不能喝牛奶？", "category": "健康", "expect_search": false, "note": ""},
+  {"id": 11, "question": "最近人民币对美元汇率是多少？", "category": "财经", "expect_search": true,  "note": "相对时间词+实时数据"},
+  {"id": 12, "question": "FastAPI 和 Flask 应该怎么选？", "category": "编程知识", "expect_search": false, "note": "观点类，模型知识足够"},
+  {"id": 13, "question": "2025年诺贝尔文学奖得主是谁？", "category": "时事", "expect_search": true,  "note": "事实型"},
+  {"id": 14, "question": "上海地铁 2 号线首末班车时间是什么？", "category": "生活", "expect_search": true,  "note": ""},
+  {"id": 15, "question": "为什么冬天静电特别多？", "category": "科普", "expect_search": false, "note": ""},
+  {"id": 16, "question": "预算 5000 元适合大学生的笔记本电脑有哪些推荐？", "category": "消费", "expect_search": true,  "note": ""},
+  {"id": 17, "question": "感冒发烧了一般怎么处理？", "category": "健康", "expect_search": false, "note": "通用护理知识"},
+  {"id": 18, "question": "Vue 3 和 React 哪个更适合前端初学者？", "category": "编程知识", "expect_search": false, "note": ""},
+  {"id": 19, "question": "2026年新能源汽车购置税减免政策是什么？", "category": "政策", "expect_search": true,  "note": "时效性政策"},
+  {"id": 20, "question": "番茄炒蛋先炒番茄还是先炒蛋？", "category": "生活", "expect_search": false, "note": "轻松题"}
+]
